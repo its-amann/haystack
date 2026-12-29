@@ -794,3 +794,17 @@ def test_from_function_annotated_non_string_metadata() -> None:
     assert created.parameters["properties"]["positive"] == {"type": "integer", "exclusiveMinimum": 0}
     assert created.parameters["properties"]["raw"] == {"type": "integer"}
     assert created.invoke(count=1, positive=2, raw=3) == 6
+
+
+def test_from_function_annotated_string_after_field_metadata() -> None:
+    def fn(count: Annotated[int, Field(gt=0), "Number of items"]) -> int:
+        """Process numbers."""
+        return count
+
+    created = create_tool_from_function(fn)
+
+    assert created.parameters["properties"]["count"] == {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "description": "Number of items",
+    }
